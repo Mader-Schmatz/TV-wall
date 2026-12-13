@@ -60,12 +60,13 @@ fun MediaCard(
     onClick: () -> Unit,
     badge: String? = null,
     faded: Boolean = false,
+    modifier: Modifier = Modifier,
 ) {
     // Previews are built on demand in the background (video frame or downscaled image).
     val thumb by produceState<File?>(null, item.name, item.file.lastModified()) {
         value = withContext(Dispatchers.IO) { thumbnail(item.name) }
     }
-    Card(onClick = onClick) {
+    Card(onClick = onClick, modifier = modifier) {
         Box(
             modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f)
                 .background(MaterialTheme.colorScheme.surfaceVariant),
@@ -213,6 +214,24 @@ private fun showTextDialog(
     dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
     dialog.show()
     input.requestFocus()
+}
+
+/**
+ * Yes/no question as a system dialog (like the text input: a separate window, so the focus in
+ * the Compose screen stays where it is). "Abbrechen" has the focus first, so a stray OK is safe.
+ */
+fun showConfirmDialog(context: Context, dark: Boolean, title: String, message: String, confirm: String, onConfirm: () -> Unit) {
+    val dialog = AlertDialog.Builder(
+        context,
+        if (dark) android.R.style.Theme_DeviceDefault_Dialog_Alert else android.R.style.Theme_DeviceDefault_Light_Dialog_Alert,
+    )
+        .setTitle(title)
+        .setMessage(message)
+        .setPositiveButton(confirm) { _, _ -> onConfirm() }
+        .setNegativeButton(android.R.string.cancel, null)
+        .create()
+    dialog.setOnShowListener { dialog.getButton(AlertDialog.BUTTON_NEGATIVE)?.requestFocus() }
+    dialog.show()
 }
 
 /** Tells the user where to upload: address in big letters plus a QR code for the phone. */
