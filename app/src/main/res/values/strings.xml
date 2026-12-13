@@ -141,6 +141,11 @@
     <string name="pl_is_dream">✓ Läuft als Bildschirmschoner</string>
     <string name="pl_library_empty">Noch keine Medien · + links: vom Handy oder per Web-Adresse · Lupe: im Internet suchen</string>
     <string name="pl_list_empty">Playlist leer · oben „Medien auswählen“</string>
+    <string name="lib_delete">Medien löschen</string>
+    <string name="lib_delete_hint">OK auf ein Medium = löschen · fertig mit dem Knopf oben</string>
+    <string name="lib_delete_title">Vom TV löschen?</string>
+    <string name="lib_delete_message">„%1$s“ · wird auch aus allen Playlists entfernt</string>
+    <string name="lib_delete_yes">Löschen</string>
 
     <string name="search_placeholder">Suchbegriff, z. B. Mercedes</string>
     <string name="search_go">Suchen</string>

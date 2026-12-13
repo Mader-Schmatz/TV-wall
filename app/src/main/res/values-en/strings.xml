@@ -139,6 +139,11 @@
     <string name="pl_is_dream">✓ Used as screensaver</string>
     <string name="pl_library_empty">No media yet. The plus icon on the left adds files from your phone or by web address, the magnifier finds backgrounds on the internet.</string>
     <string name="pl_list_empty">This playlist is still empty. Choose “Choose media” above.</string>
+    <string name="lib_delete">Delete media</string>
+    <string name="lib_delete_hint">OK on a file = delete · done with the button above</string>
+    <string name="lib_delete_title">Delete from the TV?</string>
+    <string name="lib_delete_message">“%1$s” · also removed from all playlists</string>
+    <string name="lib_delete_yes">Delete</string>
 
     <string name="search_placeholder">Search word, e.g. Mercedes</string>
     <string name="search_go">Search</string>

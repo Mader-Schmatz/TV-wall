@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -36,6 +37,7 @@ import androidx.tv.material3.Text
 /**
  * Playlists: "All media" plus the user's own lists. A list can be played, shuffled, set as the
  * screensaver's list, renamed, deleted, and filled by ticking files ("Medien auswählen").
+ * Under "All media", "Medien löschen" removes files from the TV (with a question first).
  */
 @Composable
 fun PlaylistsPane(app: TvWallApp, settings: Settings, focusOnStart: Boolean, onStartFocused: () -> Unit) {
@@ -45,10 +47,20 @@ fun PlaylistsPane(app: TvWallApp, settings: Settings, focusOnStart: Boolean, onS
     var selectedId by rememberSaveable { mutableStateOf(PlaylistStore.ALL) }
     var picking by rememberSaveable { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var deleting by rememberSaveable { mutableStateOf(false) }
+    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    // After a file is deleted its card is gone: move the focus to a neighbour card, never let it
+    // fall back to the side menu.
+    val cardFocus = remember { mutableMapOf<String, FocusRequester>() }
+    var focusCard by remember { mutableStateOf<String?>(null) }
+    var refocusCard by remember { mutableIntStateOf(0) }
+    var refocusPlay by remember { mutableIntStateOf(0) }
+    LaunchedEffect(refocusCard) { if (refocusCard > 0) focusCard?.let { n -> runCatching { cardFocus[n]?.requestFocus() } } }
     val playFocus = remember { FocusRequester() }
     val allFocus = remember { FocusRequester() }
     var refocusAll by remember { mutableIntStateOf(0) }
     LaunchedEffect(refocusAll) { if (refocusAll > 0) runCatching { allFocus.requestFocus() } }
+    LaunchedEffect(refocusPlay) { if (refocusPlay > 0) runCatching { playFocus.requestFocus() } }
 
     // The selected list was deleted (e.g. in another screen): fall back to all media.
     val selected = lists.firstOrNull { it.id == selectedId }
@@ -57,6 +69,7 @@ fun PlaylistsPane(app: TvWallApp, settings: Settings, focusOnStart: Boolean, onS
         picking = false
     }
     val isAll = selectedId == PlaylistStore.ALL
+    if (!isAll || items.isEmpty()) deleting = false
     val members = selected?.items.orEmpty()
     // Files of the list in its own order; deleted files are left out.
     val shown = if (isAll) items else members.mapNotNull { name -> items.firstOrNull { it.name == name } }
@@ -71,7 +84,7 @@ fun PlaylistsPane(app: TvWallApp, settings: Settings, focusOnStart: Boolean, onS
         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 4.dp)) {
             item(key = "all") {
                 Chip(stringResource(R.string.pl_all, items.size), selected = isAll, Modifier.focusRequester(allFocus)) {
-                    selectedId = PlaylistStore.ALL; picking = false; confirmDelete = false
+                    selectedId = PlaylistStore.ALL; picking = false; confirmDelete = false; deleting = false
                 }
             }
             items(lists, key = { it.id }) { p ->
@@ -93,7 +106,7 @@ fun PlaylistsPane(app: TvWallApp, settings: Settings, focusOnStart: Boolean, onS
         // What can be done with the selected list. Buttons that change with OK (choose media /
         // done, delete / really delete) stay the same button with another label.
         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 4.dp)) {
-            if (!picking) {
+            if (!picking && !deleting) {
                 item(key = "play") {
                     Button(
                         onClick = {
@@ -116,6 +129,11 @@ fun PlaylistsPane(app: TvWallApp, settings: Settings, focusOnStart: Boolean, onS
                             OneLine(stringResource(if (isDream) R.string.pl_is_dream else R.string.pl_set_dream))
                         }
                     }
+                }
+            }
+            if (isAll && items.isNotEmpty()) {
+                item(key = "deletemode") {
+                    SelectButton(stringResource(if (deleting) R.string.pl_done else R.string.lib_delete), deleting, onClick = { deleting = !deleting })
                 }
             }
             if (!isAll) {
@@ -152,6 +170,37 @@ fun PlaylistsPane(app: TvWallApp, settings: Settings, focusOnStart: Boolean, onS
 
         when {
             items.isEmpty() -> Hint(stringResource(R.string.pl_library_empty))
+            deleting -> {
+                Hint(stringResource(R.string.lib_delete_hint))
+                Spacer(Modifier.height(8.dp))
+                MediaGrid(items) { item ->
+                    MediaCard(
+                        item, app.library::thumbnail,
+                        badge = "✕",
+                        modifier = Modifier.focusRequester(cardFocus.getOrPut(item.name) { FocusRequester() }),
+                        onClick = {
+                            showConfirmDialog(
+                                context, dark,
+                                title = context.getString(R.string.lib_delete_title),
+                                message = context.getString(R.string.lib_delete_message, item.name),
+                                confirm = context.getString(R.string.lib_delete_yes),
+                            ) {
+                                val names = app.library.items.value.map { it.name }
+                                val i = names.indexOf(item.name)
+                                val next = names.getOrNull(i + 1) ?: names.getOrNull(i - 1)
+                                runCatching { app.library.delete(item.name) }
+                                cardFocus.remove(item.name)
+                                if (next != null) {
+                                    focusCard = next; refocusCard++
+                                } else {
+                                    // Library empty now: the play button ("Beispiel abspielen") comes back.
+                                    deleting = false; refocusPlay++
+                                }
+                            }
+                        },
+                    )
+                }
+            }
             picking -> {
                 Hint(stringResource(R.string.pl_pick_hint))
                 Spacer(Modifier.height(8.dp))
