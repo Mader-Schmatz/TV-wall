@@ -42,10 +42,11 @@
     <string name="settings_sound">Sound</string>
     <string name="settings_sound_desc">Sound of the videos. Off by default.</string>
     <string name="settings_volume">Volume</string>
-    <string name="settings_dim">Dimming</string>
-    <string name="settings_dim_desc">Makes playback darker, e.g. for the evening.</string>
-    <string name="settings_warmth">Warm filter</string>
-    <string name="settings_warmth_desc">Tints the picture warmer and reduces blue light.</string>
+    <string name="settings_dim">Adjust brightness</string>
+    <string name="settings_dim_desc">Makes the wallpaper darker, e.g. for the evening.</string>
+    <string name="settings_brightness">Brightness</string>
+    <string name="settings_warmth">Red light filter</string>
+    <string name="settings_warmth_desc">Removes blue light. At 100 % everything is red, easier on the eyes and on sleep in the evening.</string>
     <string name="settings_evening">Evening schedule</string>
     <string name="settings_evening_desc">In the evening the screensaver shows its own playlist. The dimming also applies to the player.</string>
     <string name="settings_evening_playlist">Evening playlist</string>

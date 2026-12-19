@@ -21,10 +21,12 @@ data class Settings(
     val minVideoSeconds: Int = 60,
     val sound: Boolean = false,
     val volumePercent: Int = 50,
+    /** Brightness: [dimPercent] is how much darker, the screen shows 100 - dimPercent. */
     val dim: Boolean = false,
     val dimPercent: Int = 30,
+    /** Red light filter (stored under the old "warm" keys); 100 % = only red, no blue light. */
     val warm: Boolean = false,
-    val warmthPercent: Int = 50,
+    val warmthPercent: Int = 100,
     /** Screensaver plays the library in random order (off: in library order). */
     val dreamShuffle: Boolean = true,
     /** What the screensaver shows: [PlaylistStore.ALL], a playlist id, or [DREAM_PICKED]. */
@@ -53,7 +55,8 @@ data class Settings(
         val FADE_MS = listOf(0, 500, 1000, 2000, 3000)
         val MIN_VIDEO_SECONDS = listOf(30, 60, 120, 300, 600, 1800)
         val VOLUME_PERCENT = (10..100 step 10).toList()
-        val DIM_PERCENT = (10..80 step 10).toList()
+        /** Largest first, so ◀ lowers the brightness shown (100 - value). */
+        val DIM_PERCENT = (90 downTo 10 step 10).toList()
         val WARMTH_PERCENT = (10..100 step 10).toList()
         /** Times of day in half-hour steps, as minutes since midnight. */
         val TIMES = (0 until 24 * 60 step 30).toList()
