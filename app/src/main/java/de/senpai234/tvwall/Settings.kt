@@ -27,6 +27,10 @@ data class Settings(
     /** Red light filter (stored under the old "warm" keys); 100 % = only red, no blue light. */
     val warm: Boolean = false,
     val warmthPercent: Int = 100,
+    /** Filter over the whole TV ([SystemFilterService]), its own brightness and red light; 0 = off. */
+    val sysFilter: Boolean = false,
+    val sysDimPercent: Int = 30,
+    val sysRedPercent: Int = 70,
     /** Screensaver plays the library in random order (off: in library order). */
     val dreamShuffle: Boolean = true,
     /** What the screensaver shows: [PlaylistStore.ALL], a playlist id, or [DREAM_PICKED]. */
@@ -58,6 +62,9 @@ data class Settings(
         /** Largest first, so ◀ lowers the brightness shown (100 - value). */
         val DIM_PERCENT = (90 downTo 10 step 10).toList()
         val WARMTH_PERCENT = (10..100 step 10).toList()
+        /** Whole TV: dimming 90 % … 0 % (brightness 10 % … 100 %), red light 0 % … 100 %. */
+        val SYS_DIM_PERCENT = (90 downTo 0 step 10).toList()
+        val SYS_RED_PERCENT = (0..100 step 10).toList()
         /** Times of day in half-hour steps, as minutes since midnight. */
         val TIMES = (0 until 24 * 60 step 30).toList()
         val EVENING_DIM_PERCENT = (0..80 step 10).toList()
@@ -87,6 +94,9 @@ class SettingsStore(context: Context) {
             .putInt(DIM, s.dimPercent)
             .putBoolean(WARM_ON, s.warm)
             .putInt(WARMTH, s.warmthPercent)
+            .putBoolean(SYS_FILTER, s.sysFilter)
+            .putInt(SYS_DIM, s.sysDimPercent)
+            .putInt(SYS_RED, s.sysRedPercent)
             .putBoolean(DREAM_SHUFFLE, s.dreamShuffle)
             .putString(DREAM_PLAYLIST, s.dreamPlaylist)
             .putString(DREAM_FILES, s.dreamFiles.joinToString("\n"))
@@ -121,6 +131,9 @@ class SettingsStore(context: Context) {
             dimPercent = if (dim > 0) dim else d.dimPercent,
             warm = prefs.getBoolean(WARM_ON, warmth > 0 && prefs.contains(WARMTH)),
             warmthPercent = if (warmth > 0) warmth else d.warmthPercent,
+            sysFilter = prefs.getBoolean(SYS_FILTER, d.sysFilter),
+            sysDimPercent = prefs.getInt(SYS_DIM, d.sysDimPercent),
+            sysRedPercent = prefs.getInt(SYS_RED, d.sysRedPercent),
             dreamShuffle = prefs.getBoolean(DREAM_SHUFFLE, d.dreamShuffle),
             dreamPlaylist = prefs.getString(DREAM_PLAYLIST, d.dreamPlaylist) ?: d.dreamPlaylist,
             dreamFiles = prefs.getString(DREAM_FILES, null).orEmpty().lines().filter { it.isNotBlank() },
@@ -148,6 +161,9 @@ class SettingsStore(context: Context) {
         const val DIM = "dim_percent"
         const val WARM_ON = "warm"
         const val WARMTH = "warmth_percent"
+        const val SYS_FILTER = "sys_filter"
+        const val SYS_DIM = "sys_dim_percent"
+        const val SYS_RED = "sys_red_percent"
         const val DREAM_SHUFFLE = "dream_shuffle"
         const val DREAM_PLAYLIST = "dream_playlist"
         const val DREAM_FILES = "dream_files"

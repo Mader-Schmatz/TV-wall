@@ -2,6 +2,7 @@ package de.senpai234.tvwall
 
 import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -24,7 +25,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,6 +49,7 @@ import androidx.tv.material3.LocalContentColor
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
+import kotlinx.coroutines.delay
 
 /**
  * Settings screen: Up/Down picks a setting, Left/Right or OK changes it, Back closes.
@@ -69,7 +73,8 @@ class SettingsActivity : ComponentActivity() {
 
 @Composable
 private fun SettingsScreen(s: Settings, lists: List<Playlist>, update: ((Settings) -> Settings) -> Unit) {
-    val res = LocalContext.current.resources
+    val context = LocalContext.current
+    val res = context.resources
     val first = remember { FocusRequester() }
     fun duration(sec: Int) =
         if (sec < 60) res.getQuantityString(R.plurals.duration_seconds, sec, sec)
@@ -82,6 +87,39 @@ private fun SettingsScreen(s: Settings, lists: List<Playlist>, update: ((Setting
     fun percent(p: Int) = "$p %"
     fun brightness(dim: Int) = percent(100 - dim)
     fun extraDim(p: Int) = if (p == 0) res.getString(R.string.settings_off) else percent(p)
+    fun sysBrightness(dim: Int) = if (dim == 0) res.getString(R.string.sysfilter_normal) else brightness(dim)
+    fun sysRed(p: Int) = if (p == 0) res.getString(R.string.settings_off) else percent(p)
+
+    // Whether the system runs the filter; the user may change that in the system menu meanwhile.
+    var sysActive by remember { mutableStateOf(SystemFilter.isActive(context)) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            sysActive = SystemFilter.isActive(context)
+            delay(2_000)
+        }
+    }
+    /** Without the grant: Fire TV needs the one-time unlock, Android TV has a system menu. */
+    fun sysHelp() {
+        // Unlocked since the filter was switched on: just enable it.
+        if (SystemFilter.setActive(context, true)) {
+            sysActive = SystemFilter.isActive(context)
+            return
+        }
+        if (ScreensaverSetup.isFireTv(context) || !SystemFilter.openSystemSettings(context)) {
+            Toast.makeText(context, R.string.sysfilter_need_grant, Toast.LENGTH_LONG).show()
+            context.startActivity(Intent(context, ScreensaverActivity::class.java))
+        } else {
+            Toast.makeText(context, R.string.sysfilter_enable_in_system, Toast.LENGTH_LONG).show()
+        }
+    }
+    fun toggleSys() {
+        val on = !s.sysFilter
+        update { it.copy(sysFilter = on) }
+        // Off without the grant: the service stays but draws nothing.
+        if (!SystemFilter.setActive(context, on) && on && !SystemFilter.isActive(context)) sysHelp()
+        sysActive = SystemFilter.isActive(context)
+    }
+
     val playlistIds = listOf(PlaylistStore.ALL) + lists.map { it.id }
     fun playlistName(id: String) =
         lists.firstOrNull { it.id == id }?.name ?: res.getString(R.string.settings_all_media)
@@ -190,6 +228,39 @@ private fun SettingsScreen(s: Settings, lists: List<Playlist>, update: ((Setting
                             Settings.WARMTH_PERCENT, s.warmthPercent, ::percent,
                             bar = { it / 100f },
                         ) { v -> update { it.copy(warmthPercent = v) } }
+                    }
+                }
+                group(
+                    title = R.string.sysfilter,
+                    description = R.string.sysfilter_desc,
+                    on = s.sysFilter,
+                    toggle = ::toggleSys,
+                ) {
+                    item {
+                        StepRow(
+                            stringResource(R.string.settings_brightness), s.sysFilter,
+                            Settings.SYS_DIM_PERCENT, s.sysDimPercent, ::sysBrightness,
+                            bar = { (100 - it) / 100f },
+                        ) { v -> update { it.copy(sysDimPercent = v) } }
+                    }
+                    item {
+                        StepRow(
+                            stringResource(R.string.sysfilter_red), s.sysFilter,
+                            Settings.SYS_RED_PERCENT, s.sysRedPercent, ::sysRed,
+                            bar = { it / 100f },
+                        ) { v -> update { it.copy(sysRedPercent = v) } }
+                    }
+                    item {
+                        val help = { if (!sysActive) sysHelp() }
+                        SettingRow(
+                            title = stringResource(R.string.sysfilter_status),
+                            description = null,
+                            value = stringResource(if (sysActive) R.string.sysfilter_active else R.string.sysfilter_missing),
+                            highlight = false,
+                            enabled = s.sysFilter,
+                            onLeft = help, onRight = help, onOk = help,
+                            modifier = Modifier.padding(start = 40.dp),
+                        )
                     }
                 }
                 group(
