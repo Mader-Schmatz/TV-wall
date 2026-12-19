@@ -2,23 +2,35 @@ package de.senpai234.tvwall
 
 import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
@@ -33,9 +45,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.ListItem
+import androidx.tv.material3.LocalContentColor
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
+import kotlinx.coroutines.delay
 
 /**
  * Settings screen: Up/Down picks a setting, Left/Right or OK changes it, Back closes.
@@ -59,7 +73,8 @@ class SettingsActivity : ComponentActivity() {
 
 @Composable
 private fun SettingsScreen(s: Settings, lists: List<Playlist>, update: ((Settings) -> Settings) -> Unit) {
-    val res = LocalContext.current.resources
+    val context = LocalContext.current
+    val res = context.resources
     val first = remember { FocusRequester() }
     fun duration(sec: Int) =
         if (sec < 60) res.getQuantityString(R.plurals.duration_seconds, sec, sec)
@@ -70,7 +85,41 @@ private fun SettingsScreen(s: Settings, lists: List<Playlist>, update: ((Setting
         else -> duration(ms / 1000)
     }
     fun percent(p: Int) = "$p %"
+    fun brightness(dim: Int) = percent(100 - dim)
     fun extraDim(p: Int) = if (p == 0) res.getString(R.string.settings_off) else percent(p)
+    fun sysBrightness(dim: Int) = if (dim == 0) res.getString(R.string.sysfilter_normal) else brightness(dim)
+    fun sysRed(p: Int) = if (p == 0) res.getString(R.string.settings_off) else percent(p)
+
+    // Whether the system runs the filter; the user may change that in the system menu meanwhile.
+    var sysActive by remember { mutableStateOf(SystemFilter.isActive(context)) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            sysActive = SystemFilter.isActive(context)
+            delay(2_000)
+        }
+    }
+    /** Without the grant: Fire TV needs the one-time unlock, Android TV has a system menu. */
+    fun sysHelp() {
+        // Unlocked since the filter was switched on: just enable it.
+        if (SystemFilter.setActive(context, true)) {
+            sysActive = SystemFilter.isActive(context)
+            return
+        }
+        if (ScreensaverSetup.isFireTv(context) || !SystemFilter.openSystemSettings(context)) {
+            Toast.makeText(context, R.string.sysfilter_need_grant, Toast.LENGTH_LONG).show()
+            context.startActivity(Intent(context, ScreensaverActivity::class.java))
+        } else {
+            Toast.makeText(context, R.string.sysfilter_enable_in_system, Toast.LENGTH_LONG).show()
+        }
+    }
+    fun toggleSys() {
+        val on = !s.sysFilter
+        update { it.copy(sysFilter = on) }
+        // Off without the grant: the service stays but draws nothing.
+        if (!SystemFilter.setActive(context, on) && on && !SystemFilter.isActive(context)) sysHelp()
+        sysActive = SystemFilter.isActive(context)
+    }
+
     val playlistIds = listOf(PlaylistStore.ALL) + lists.map { it.id }
     fun playlistName(id: String) =
         lists.firstOrNull { it.id == id }?.name ?: res.getString(R.string.settings_all_media)
@@ -161,8 +210,9 @@ private fun SettingsScreen(s: Settings, lists: List<Playlist>, update: ((Setting
                 ) {
                     item {
                         StepRow(
-                            stringResource(R.string.settings_strength), s.dim,
-                            Settings.DIM_PERCENT, s.dimPercent, ::percent,
+                            stringResource(R.string.settings_brightness), s.dim,
+                            Settings.DIM_PERCENT, s.dimPercent, ::brightness,
+                            bar = { (100 - it) / 100f },
                         ) { v -> update { it.copy(dimPercent = v) } }
                     }
                 }
@@ -176,7 +226,41 @@ private fun SettingsScreen(s: Settings, lists: List<Playlist>, update: ((Setting
                         StepRow(
                             stringResource(R.string.settings_strength), s.warm,
                             Settings.WARMTH_PERCENT, s.warmthPercent, ::percent,
+                            bar = { it / 100f },
                         ) { v -> update { it.copy(warmthPercent = v) } }
+                    }
+                }
+                group(
+                    title = R.string.sysfilter,
+                    description = R.string.sysfilter_desc,
+                    on = s.sysFilter,
+                    toggle = ::toggleSys,
+                ) {
+                    item {
+                        StepRow(
+                            stringResource(R.string.settings_brightness), s.sysFilter,
+                            Settings.SYS_DIM_PERCENT, s.sysDimPercent, ::sysBrightness,
+                            bar = { (100 - it) / 100f },
+                        ) { v -> update { it.copy(sysDimPercent = v) } }
+                    }
+                    item {
+                        StepRow(
+                            stringResource(R.string.sysfilter_red), s.sysFilter,
+                            Settings.SYS_RED_PERCENT, s.sysRedPercent, ::sysRed,
+                            bar = { it / 100f },
+                        ) { v -> update { it.copy(sysRedPercent = v) } }
+                    }
+                    item {
+                        val help = { if (!sysActive) sysHelp() }
+                        SettingRow(
+                            title = stringResource(R.string.sysfilter_status),
+                            description = null,
+                            value = stringResource(if (sysActive) R.string.sysfilter_active else R.string.sysfilter_missing),
+                            highlight = false,
+                            enabled = s.sysFilter,
+                            onLeft = help, onRight = help, onOk = help,
+                            modifier = Modifier.padding(start = 40.dp),
+                        )
                     }
                 }
                 group(
@@ -268,6 +352,8 @@ internal fun <T> StepRow(
     options: List<T>,
     current: T,
     label: (T) -> String,
+    /** Optional: shows the value as a slider bar, 0..1. */
+    bar: ((T) -> Float)? = null,
     onChange: (T) -> Unit,
 ) {
     // A stored value that is not in the list (e.g. after an update) counts as the first one.
@@ -278,6 +364,7 @@ internal fun <T> StepRow(
         value = label(options[i]),
         highlight = false,
         enabled = enabled,
+        bar = bar?.invoke(options[i]),
         onLeft = { if (i > 0) onChange(options[i - 1]) },
         onRight = { if (i < options.lastIndex) onChange(options[i + 1]) },
         onOk = { onChange(options[(i + 1) % options.size]) },
@@ -297,6 +384,7 @@ internal fun SettingRow(
     onRight: () -> Unit,
     onOk: () -> Unit,
     modifier: Modifier = Modifier,
+    bar: Float? = null,
 ) {
     ListItem(
         selected = false,
@@ -305,11 +393,17 @@ internal fun SettingRow(
         headlineContent = { Text(title) },
         supportingContent = description?.let { { Text(it) } },
         trailingContent = {
-            Text(
-                "‹  $value  ›",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = if (highlight) FontWeight.Bold else FontWeight.Normal,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (bar != null) {
+                    SliderBar(bar)
+                    Spacer(Modifier.width(16.dp))
+                }
+                Text(
+                    "‹  $value  ›",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = if (highlight) FontWeight.Bold else FontWeight.Normal,
+                )
+            }
         },
         modifier = modifier
             // Greyed out and skipped by the D-pad while its group is switched off.
@@ -325,3 +419,25 @@ internal fun SettingRow(
             },
     )
 }
+
+/** A slider track filled to [fraction]; it follows the text colour, so it also shows on the focused row. */
+@Composable
+private fun SliderBar(fraction: Float) {
+    val color = LocalContentColor.current
+    Box(
+        Modifier
+            .width(SLIDER_WIDTH)
+            .height(8.dp)
+            .clip(RoundedCornerShape(4.dp))
+            .background(color.copy(alpha = 0.25f)),
+    ) {
+        Box(
+            Modifier
+                .fillMaxHeight()
+                .fillMaxWidth(fraction.coerceIn(0f, 1f))
+                .background(color),
+        )
+    }
+}
+
+private val SLIDER_WIDTH = 160.dp

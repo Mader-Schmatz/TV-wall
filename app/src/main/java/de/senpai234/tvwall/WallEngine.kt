@@ -1,8 +1,12 @@
 package de.senpai234.tvwall
 
 import android.content.Context
+import android.graphics.ColorMatrixColorFilter
+import android.graphics.Paint
 import android.net.Uri
 import android.os.SystemClock
+import android.view.LayoutInflater
+import android.view.TextureView
 import android.widget.Toast
 import androidx.annotation.OptIn
 import androidx.compose.animation.Crossfade
@@ -17,6 +21,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.MediaItem
@@ -39,7 +45,9 @@ import java.io.File
  *   loops do not flicker by, and long videos play once. With loop off every video plays once.
  * - Images are shown for the configured time and cross-faded; with the slideshow off they
  *   only change with [next].
- * - Sound, dimming and warm filter come from [Settings].
+ * - Sound, brightness and the red light filter come from [Settings]. The red filter is a real
+ *   colour matrix: on images directly, on videos through a TextureView (a SurfaceView cannot
+ *   be filtered), which the player only uses while the filter is on.
  * - Files that cannot be played are skipped with a message; if nothing works [onDone] is called.
  *
  * @param playlist files to show; empty plays the bundled sample loop.
@@ -61,11 +69,23 @@ class WallEngine(
     private var done = false
     private var player: ExoPlayer? = null
 
-    private val playerView = PlayerView(context).apply {
-        useController = false
-        resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM
-        setShutterBackgroundColor(android.graphics.Color.BLACK)
+    private val redMatrix = if (settings.warm) RedFilter.matrix(settings.warmthPercent / 100f) else null
+
+    private val playerView = if (redMatrix == null) {
+        PlayerView(context).apply {
+            useController = false
+            resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+            setShutterBackgroundColor(android.graphics.Color.BLACK)
+        }
+    } else {
+        (LayoutInflater.from(context).inflate(R.layout.wall_player_texture, null) as PlayerView).apply {
+            (videoSurfaceView as? TextureView)?.setLayerPaint(
+                Paint().apply { colorFilter = ColorMatrixColorFilter(redMatrix) },
+            )
+        }
     }
+
+    private val imageFilter = redMatrix?.let { ColorFilter.colorMatrix(ColorMatrix(it)) }
 
     /** The image currently shown, or null while a video plays. Drives the Compose layer. */
     private var currentImage by mutableStateOf<File?>(null)
@@ -83,16 +103,14 @@ class WallEngine(
                         model = image,
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
+                        colorFilter = imageFilter,
                         modifier = Modifier.fillMaxSize().background(Color.Black),
                         onSuccess = { failuresInARow = 0 },
                         onError = { onItemFailed(image.name) },
                     )
                 }
             }
-            // Warm tint first, then darkening.
-            if (settings.warm) {
-                Box(Modifier.fillMaxSize().background(WARM.copy(alpha = settings.warmthPercent / 100f * MAX_WARM_ALPHA)))
-            }
+            // Brightness: a black layer on top.
             if (settings.dim) {
                 Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = settings.dimPercent / 100f)))
             }
@@ -206,11 +224,5 @@ class WallEngine(
         done = true
         stop()
         onDone()
-    }
-
-    private companion object {
-        val WARM = Color(0xFFFF8A1E)
-        /** Warm filter at 100 %: strong enough to cut blue light, video stays recognisable. */
-        const val MAX_WARM_ALPHA = 0.35f
     }
 }

@@ -78,6 +78,8 @@ class TvWallApp : Application(), SingletonImageLoader.Factory {
         downloader = Downloader(http, library)
         webSearch = WebSearch(this, http)
         watchNetwork()
+        // Filter for the whole TV switched on before the unlock: enable it now that it may be.
+        if (settings.values.value.sysFilter && !SystemFilter.isActive(this)) SystemFilter.setActive(this, true)
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityStarted(activity: Activity) = screenShown()
             override fun onActivityStopped(activity: Activity) = screenHidden()
