@@ -33,22 +33,28 @@ Technisch setzt die App `Settings.Secure.screensaver_components` und für die St
 `Settings.System.screen_off_timeout`. Amazons Standard-Schoner ist
 `com.amazon.bueller.photos/.daydream.ScreenSaverService`.
 
-## Filter für den ganzen Fernseher
+## Farbfilter und Schlaf-Timer
 
-Dieselbe Freischaltung schaltet auch den **Filter für den ganzen Fire TV** frei
-(Einstellungen › Filter für den ganzen Fire TV): eigene Helligkeit und Rotlicht über Home,
-Apps und Menüs. Technisch ist das ein Bedienungshilfe-Dienst („TVWall Filter“), der nur eine
-durchsichtige Fläche zeichnet und nichts vom Bildschirm liest. Die App trägt ihn selbst in
-`Settings.Secure.enabled_accessibility_services` ein. Auf Android TV / Google TV geht es auch
-ohne Freischaltung: Einstellungen › Bedienungshilfen › TVWall Filter.
+Dieselbe Freischaltung schaltet auch **Farbfilter** und **Schlaf-Timer** im Startmenü frei:
+
+- Farbfilter: Farbton von warm bis rot, Stärke und Helligkeit über Home, Apps und Menüs, auf
+  Wunsch nur zu festen Zeiten. Solange der Bereich offen ist, zeigt er immer die Vorschau.
+- Schlaf-Timer: Das Bild wird in den letzten Minuten dunkler, danach Standby (ab Android 9).
+
+Technisch ist das ein Bedienungshilfe-Dienst („TVWall Filter“), der nur eine durchsichtige
+Fläche zeichnet und nichts vom Bildschirm liest. Die App trägt ihn selbst in
+`Settings.Secure.enabled_accessibility_services` ein, solange Filter oder Timer an sind. Auf
+Android TV / Google TV geht es auch ohne Freischaltung: Einstellungen › Bedienungshilfen ›
+TVWall Filter.
 
 Über fremden Apps kann Android nur eine durchsichtige Farbschicht legen, kein echtes Umfärben.
-Der Filter wirkt deshalb wie dunkles Rotglas. Im Wallpaper selbst ist der Rotlichtfilter ein
-echter Farbfilter (bei 100 % nur noch Rot).
+Der Filter wirkt deshalb wie getöntes Glas, Schwarz leuchtet etwas mit. Im Wallpaper selbst ist
+der Rotlichtfilter ein echter Farbfilter (bei 100 % nur noch Rot).
 
 ## Noch am Gerät zu prüfen
 
 - Ob Fire OS den Filter-Dienst über Netflix, Prime Video usw. und über den Systemmenüs zeigt.
+- Ob der Schlaf-Timer den Fernseher in Standby schickt (Test: Standby nach 1 Minute).
 
 - Ob die Fire-OS-Version des Cube fremde Schoner aus `screensaver_components` startet
   (ältere Berichte sind gemischt).

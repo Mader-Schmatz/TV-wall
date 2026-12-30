@@ -5,7 +5,8 @@ Projektbeschreibung und Planung: [CLAUDE.md](CLAUDE.md).
 
 ## Stand
 
-- Startseite mit Seitenmenü (nur Symbole): Playlists, Web-Suche, eigene Dateien hinzufügen, Einstellungen.
+- Startmenü bei jedem Öffnen: Farbfilter, Schlaf-Timer (beide für den ganzen Fernseher) und ScreenSaver.
+- ScreenSaver: Startseite mit Seitenmenü (nur Symbole): Playlists, Web-Suche, eigene Dateien hinzufügen, Einstellungen.
 - Vollbild-Player mit nahtloser Video-Schleife und Diashow, mehrere Playlists.
 - Upload-Portal im WLAN (Adresse und QR-Code am Fernseher), auch Laden per Web-Adresse.
 - Web-Suche nach Hintergründen im 16:9-Format über Pixabay: [docs/web-search.md](docs/web-search.md).
@@ -27,8 +28,8 @@ Voraussetzung: JDK 17 und Android SDK (Platform 36), z. B. über Android Studio.
 
 1. APK auf den Fire TV Cube oder Sony-TV bringen (Downloader-App oder Android Studio).
 2. App „TVWall“ im Home-Menü öffnen: Sie erscheint mit Banner in der App-Leiste.
-3. Der Fokus liegt auf „Beispiel-Loop abspielen“. Mit Pfeiltasten zu „Info“ wechseln und zurück:
-   Das fokussierte Element ist hervorgehoben.
+3. Im Startmenü liegt der Fokus auf „Farbfilter“. Mit den Pfeiltasten wechseln: Die Karte mit
+   Fokus ist hervorgehoben. „ScreenSaver“ öffnen und ein Video wählen.
 4. OK drücken: Das Video läuft im Vollbild ohne Ton und springt am Ende ohne Ruckler an den Anfang.
 5. Zurück-Taste beendet die Wiedergabe und führt zur Startseite.
 

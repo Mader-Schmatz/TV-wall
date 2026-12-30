@@ -44,7 +44,7 @@ import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 
 /**
- * Start screen: a slim icon menu on the left (playlists, web search, add files, settings)
+ * The ScreenSaver part, opened from the start menu ([StartActivity]): a slim icon menu on the left (playlists, web search, add files, settings)
  * and the chosen section next to it. OK on an icon opens its section (only OK: moving the focus
  * over the icons changes nothing, so a lost focus can never switch the section by itself).
  */
@@ -61,7 +61,7 @@ class MainActivity : ComponentActivity() {
             TvWallTheme(dark = settings.darkMode) {
                 var section by rememberSaveable { mutableStateOf(Section.PLAYLISTS) }
                 var startFocus by rememberSaveable { mutableStateOf(true) }
-                // Back from another section returns to the playlists first, then closes the app.
+                // Back from another section returns to the playlists first, then to the start menu.
                 BackHandler(enabled = section != Section.PLAYLISTS) { section = Section.PLAYLISTS }
                 Surface(modifier = Modifier.fillMaxSize()) {
                     Row(modifier = Modifier.fillMaxSize()) {

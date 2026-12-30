@@ -26,6 +26,10 @@ object Schedule {
             s.copy(dim = true, dimPercent = maxOf(if (s.dim) s.dimPercent else 0, s.eveningDimPercent))
         } else s
 
+    /** Whether the filter for the whole TV is due now: switched on and, with a timer, within its times. */
+    fun filterDue(s: Settings, minute: Int = nowMinute()): Boolean =
+        s.sysFilter && (!s.sysTimer || s.sysFrom == s.sysTo || inWindow(minute, s.sysFrom, s.sysTo))
+
     /** Equal start and end means the window is empty. */
     private fun inWindow(minute: Int, from: Int, to: Int): Boolean = when {
         from == to -> false

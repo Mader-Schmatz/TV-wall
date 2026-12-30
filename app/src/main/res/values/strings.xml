@@ -2,6 +2,17 @@
 <resources>
     <string name="app_name">TVWall</string>
     <string name="home_subtitle">Animierte Hintergründe für deinen Fernseher · Version %1$s</string>
+    <string name="start_subtitle">Was möchtest du öffnen? · Version %1$s</string>
+    <string name="start_filter_desc">Warmes bis rotes Licht für den ganzen Fernseher</string>
+    <string name="start_sleep_desc">Bild wird langsam dunkler, danach Standby</string>
+    <string name="sleep_title">Schlaf-Timer</string>
+    <string name="sleep_desc">Läuft auch in anderen Apps · Fernbedienung auf Standby beendet ihn</string>
+    <string name="sleep_after">Standby nach</string>
+    <string name="sleep_fade">Dunkler werden in den letzten</string>
+    <string name="sleep_left">Noch %1$s</string>
+    <string name="sleep_failed">Letztes Mal ging der Fernseher nicht in Standby · vom System abgelehnt</string>
+    <string name="start_saver">ScreenSaver</string>
+    <string name="start_saver_desc">Wallpaper, Playlists und Bildschirmschoner</string>
     <string name="home_play_shuffle">Zufällig abspielen</string>
     <string name="home_play_sample">Beispiel-Loop</string>
     <string name="home_type_video">Video</string>
@@ -48,17 +59,21 @@
     <string name="settings_brightness">Helligkeit</string>
     <string name="settings_warmth">Rotlichtfilter</string>
     <string name="settings_warmth_desc">Kein Blaulicht · 100 %: alles rot · schont abends Augen und Schlaf</string>
-    <string name="sysfilter">Filter für den ganzen Fire TV</string>
-    <string name="sysfilter_desc">Helligkeit und Rotlicht über allem: Home, Apps, Menüs · wie dunkles Rotglas</string>
-    <string name="sysfilter_red">Rotlicht</string>
+    <string name="sysfilter">Farbfilter</string>
+    <string name="settings_sysfilter_desc">Für den ganzen Fernseher · auch im Startmenü</string>
+    <string name="sysfilter_desc">Weniger Blaulicht über allem: Home, Apps, Menüs</string>
+    <string name="sysfilter_red">Farbton: warm bis rot</string>
     <string name="sysfilter_normal">Normal</string>
     <string name="sysfilter_status">Status</string>
     <string name="sysfilter_active">✓ Aktiv</string>
+    <string name="sysfilter_waiting">Vorschau · startet um %1$s</string>
+    <string name="sysfilter_timer">Nach Uhrzeit</string>
+    <string name="sysfilter_timer_desc">Nur zu festen Zeiten · Aus: läuft durchgehend</string>
     <string name="sysfilter_missing">Freischaltung fehlt · OK</string>
     <string name="sysfilter_need_grant">Einmalige Freischaltung nötig · dieselbe wie für den Bildschirmschoner (Schritte unten)</string>
     <string name="sysfilter_enable_in_system">Unter Bedienungshilfen „TVWall Filter“ einschalten, dann Zurück</string>
     <string name="sysfilter_service_label">TVWall Filter</string>
-    <string name="sysfilter_service_desc">Legt Helligkeit und Rotlicht aus TVWall über das ganze Bild. Liest keine Bildschirminhalte und keine Tasten.</string>
+    <string name="sysfilter_service_desc">Legt Helligkeit und Farbton aus TVWall über das ganze Bild und schaltet für den Schlaf-Timer in Standby. Liest keine Bildschirminhalte und keine Tasten.</string>
     <string name="settings_evening">Zeitplan Abend</string>
     <string name="settings_evening_desc">Eigene Playlist für den Bildschirmschoner · Abdunklung auch im Player</string>
     <string name="settings_evening_playlist">Playlist am Abend</string>
@@ -100,7 +115,7 @@
     <string name="ss_delay_where_fire">In der App ändern: Freischaltung unten nötig (nach Neuinstallation erneut Schritt 4 und 5)\nOder: Fire-TV-Einstellungen › Display und Töne › Bildschirmschoner › Startzeit</string>
     <string name="ss_delay_where_tv">Ändern: Systemeinstellungen › Bildschirmschoner/Energie · nach Freischaltung auch hier</string>
     <string name="ss_guide">Einmalige Freischaltung (optional)</string>
-    <string name="ss_guide_fire">Fire TV hat kein Menü dafür · einmalig zwei Befehle vom PC (ca. 10 Min.) · alles andere geht auch ohne · schaltet auch den Filter für den ganzen Fire TV frei</string>
+    <string name="ss_guide_fire">Fire TV hat kein Menü dafür · einmalig zwei Befehle vom PC (ca. 10 Min.) · alles andere geht auch ohne · schaltet auch Farbfilter und Schlaf-Timer frei</string>
     <string name="ss_guide_tv">Nur nötig, wenn TVWall im Systemmenü fehlt · einmalig zwei Befehle vom PC</string>
     <string name="ss_step">Schritt %1$d: %2$s</string>
     <string name="ss_step1">Entwickleroptionen freischalten</string>
@@ -116,7 +131,7 @@
     <string name="ss_step5">TVWall freischalten</string>
     <string name="ss_step5_text">Eintippen + Enter:\nadb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS\nKeine Meldung = geklappt</string>
     <string name="ss_step6">Fertig</string>
-    <string name="ss_step6_text">Seite erkennt die Freischaltung nach ein paar Sekunden · oben „TVWall als Bildschirmschoner setzen“ · Filter für den ganzen Fire TV: Einstellungen\nADB-Debugging danach wieder aus · bleibt bei Updates, nach Neuinstallation Schritt 4 und 5 wiederholen</string>
+    <string name="ss_step6_text">Seite erkennt die Freischaltung nach ein paar Sekunden · oben „TVWall als Bildschirmschoner setzen“ · Farbfilter und Schlaf-Timer: im Startmenü\nADB-Debugging danach wieder aus · bleibt bei Updates, nach Neuinstallation Schritt 4 und 5 wiederholen</string>
     <string name="ss_tip_portal">Tipp: Befehle zum Kopieren im Upload-Portal unter „Bildschirmschoner einrichten“: %1$s</string>
     <string name="ss_ip_unknown">IP-des-Fernsehers</string>
     <string name="ss_ip_where">IP-Adresse: Einstellungen › Netzwerk</string>

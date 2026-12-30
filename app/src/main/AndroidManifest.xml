@@ -28,6 +28,22 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.TVWall">
 
+        <!-- Start menu: choose between the colour filter and the screensaver part. -->
+        <activity
+            android:name=".StartActivity"
+            android:exported="false"
+            android:screenOrientation="landscape" />
+
+        <activity
+            android:name=".FilterActivity"
+            android:exported="false"
+            android:screenOrientation="landscape" />
+
+        <activity
+            android:name=".SleepActivity"
+            android:exported="false"
+            android:screenOrientation="landscape" />
+
         <!-- Exported so launcher tiles pinned before v0.7.0 (which point here) still open the app. -->
         <activity
             android:name=".MainActivity"
@@ -48,7 +64,7 @@
             android:exported="true"
             android:icon="@drawable/ic_tvwall_tile"
             android:label="@string/app_name"
-            android:targetActivity=".MainActivity">
+            android:targetActivity=".StartActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
@@ -95,7 +111,7 @@
                 android:resource="@xml/tvwall_dream" />
         </service>
 
-        <!-- Brightness and red light filter over the whole TV (an overlay, reads nothing). -->
+        <!-- Colour filter, brightness and sleep timer over the whole TV (an overlay, reads nothing). -->
         <service
             android:name=".SystemFilterService"
             android:exported="true"
