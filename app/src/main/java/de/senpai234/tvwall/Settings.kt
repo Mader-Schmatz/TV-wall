@@ -27,10 +27,22 @@ data class Settings(
     /** Red light filter (stored under the old "warm" keys); 100 % = only red, no blue light. */
     val warm: Boolean = false,
     val warmthPercent: Int = 100,
-    /** Filter over the whole TV ([SystemFilterService]), its own brightness and red light; 0 = off. */
+    /**
+     * Colour filter over the whole TV ([SystemFilterService]) with its own brightness.
+     * [sysTonePercent] goes from light orange (0) to red (100), [sysRedPercent] is the strength
+     * of that colour (stored under the old "red" key); strength 0 = no colour.
+     */
     val sysFilter: Boolean = false,
     val sysDimPercent: Int = 30,
+    val sysTonePercent: Int = 50,
     val sysRedPercent: Int = 70,
+    /** On: the filter only runs from [sysFrom] to [sysTo], equal times mean all day. */
+    val sysTimer: Boolean = false,
+    val sysFrom: Int = 21 * 60,
+    val sysTo: Int = 7 * 60,
+    /** Sleep timer: length, and how long before its end the picture starts to get darker. */
+    val sleepMinutes: Int = 60,
+    val sleepFadeMinutes: Int = 10,
     /** Screensaver plays the library in random order (off: in library order). */
     val dreamShuffle: Boolean = true,
     /** What the screensaver shows: [PlaylistStore.ALL], a playlist id, or [DREAM_PICKED]. */
@@ -62,9 +74,12 @@ data class Settings(
         /** Largest first, so ◀ lowers the brightness shown (100 - value). */
         val DIM_PERCENT = (90 downTo 10 step 10).toList()
         val WARMTH_PERCENT = (10..100 step 10).toList()
-        /** Whole TV: dimming 90 % … 0 % (brightness 10 % … 100 %), red light 0 % … 100 %. */
+        /** Whole TV: dimming 90 % … 0 % (brightness 10 % … 100 %), strength and tone 0 % … 100 % in fine steps. */
         val SYS_DIM_PERCENT = (90 downTo 0 step 10).toList()
-        val SYS_RED_PERCENT = (0..100 step 10).toList()
+        val SYS_RED_PERCENT = (0..100 step 5).toList()
+        val SYS_TONE_PERCENT = (0..100 step 5).toList()
+        val SLEEP_MINUTES = listOf(1, 15, 30, 45, 60, 90, 120, 180)
+        val SLEEP_FADE_MINUTES = listOf(1, 5, 10, 15, 30)
         /** Times of day in half-hour steps, as minutes since midnight. */
         val TIMES = (0 until 24 * 60 step 30).toList()
         val EVENING_DIM_PERCENT = (0..80 step 10).toList()
@@ -96,7 +111,13 @@ class SettingsStore(context: Context) {
             .putInt(WARMTH, s.warmthPercent)
             .putBoolean(SYS_FILTER, s.sysFilter)
             .putInt(SYS_DIM, s.sysDimPercent)
+            .putInt(SYS_TONE, s.sysTonePercent)
             .putInt(SYS_RED, s.sysRedPercent)
+            .putBoolean(SYS_TIMER, s.sysTimer)
+            .putInt(SYS_FROM, s.sysFrom)
+            .putInt(SYS_TO, s.sysTo)
+            .putInt(SLEEP, s.sleepMinutes)
+            .putInt(SLEEP_FADE, s.sleepFadeMinutes)
             .putBoolean(DREAM_SHUFFLE, s.dreamShuffle)
             .putString(DREAM_PLAYLIST, s.dreamPlaylist)
             .putString(DREAM_FILES, s.dreamFiles.joinToString("\n"))
@@ -133,7 +154,13 @@ class SettingsStore(context: Context) {
             warmthPercent = if (warmth > 0) warmth else d.warmthPercent,
             sysFilter = prefs.getBoolean(SYS_FILTER, d.sysFilter),
             sysDimPercent = prefs.getInt(SYS_DIM, d.sysDimPercent),
+            sysTonePercent = prefs.getInt(SYS_TONE, d.sysTonePercent),
             sysRedPercent = prefs.getInt(SYS_RED, d.sysRedPercent),
+            sysTimer = prefs.getBoolean(SYS_TIMER, d.sysTimer),
+            sysFrom = prefs.getInt(SYS_FROM, d.sysFrom),
+            sysTo = prefs.getInt(SYS_TO, d.sysTo),
+            sleepMinutes = prefs.getInt(SLEEP, d.sleepMinutes),
+            sleepFadeMinutes = prefs.getInt(SLEEP_FADE, d.sleepFadeMinutes),
             dreamShuffle = prefs.getBoolean(DREAM_SHUFFLE, d.dreamShuffle),
             dreamPlaylist = prefs.getString(DREAM_PLAYLIST, d.dreamPlaylist) ?: d.dreamPlaylist,
             dreamFiles = prefs.getString(DREAM_FILES, null).orEmpty().lines().filter { it.isNotBlank() },
@@ -163,7 +190,13 @@ class SettingsStore(context: Context) {
         const val WARMTH = "warmth_percent"
         const val SYS_FILTER = "sys_filter"
         const val SYS_DIM = "sys_dim_percent"
+        const val SYS_TONE = "sys_tone_percent"
         const val SYS_RED = "sys_red_percent"
+        const val SYS_TIMER = "sys_timer"
+        const val SYS_FROM = "sys_from"
+        const val SYS_TO = "sys_to"
+        const val SLEEP = "sleep_minutes"
+        const val SLEEP_FADE = "sleep_fade_minutes"
         const val DREAM_SHUFFLE = "dream_shuffle"
         const val DREAM_PLAYLIST = "dream_playlist"
         const val DREAM_FILES = "dream_files"

@@ -52,6 +52,10 @@ class TvWallApp : Application(), SingletonImageLoader.Factory {
 
     @Volatile private var server: UploadServer? = null
     @Volatile private var ip: String? = null
+    lateinit var sleepTimer: SleepTimer
+        private set
+    /** True while the filter screen is open: the filter then shows also outside its times. */
+    val filterPreview = MutableStateFlow(false)
     private var visibleScreens = 0
 
     override fun onCreate() {
@@ -78,8 +82,9 @@ class TvWallApp : Application(), SingletonImageLoader.Factory {
         downloader = Downloader(http, library)
         webSearch = WebSearch(this, http)
         watchNetwork()
+        sleepTimer = SleepTimer(this)
         // Filter for the whole TV switched on before the unlock: enable it now that it may be.
-        if (settings.values.value.sysFilter && !SystemFilter.isActive(this)) SystemFilter.setActive(this, true)
+        SystemFilter.sync(this)
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityStarted(activity: Activity) = screenShown()
             override fun onActivityStopped(activity: Activity) = screenHidden()
